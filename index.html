@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blood Donation App</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(-45deg, #ffcccc, #ffe6e6, #ffcdd2, #f8bbd0);
+      background-size: 400% 400%;
+      animation: bloodFlow 15s ease infinite;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes bloodFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://i.imgur.com/Xvvr4yL.png') repeat;
+      background-size: 150px;
+      opacity: 0.15;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      background: #fff;
+      color: #333;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      width: 90%;
+      max-width: 500px;
+      text-align: center;
+      animation: fadeIn 1s ease-in-out;
+      z-index: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    button {
+      background: #fff;
+      color: #e53935;
+      padding: 12px 24px;
+      border: 2px solid #e53935;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover, button:active {
+      background: #000;
+      color: #e53935;
+    }
+
+    .back-btn {
+      background: #fff;
+      color: #757575;
+      border: 2px solid #757575;
+    }
+
+    .back-btn:hover, .back-btn:active {
+      background: #000;
+      color: #fff;
+      border-color: #000;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .emoji {
+      font-size: 24px;
+      margin-right: 8px;
+    }
+
+    #loader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+    }
+
+    #loader.hidden {
+      display: none;
+    }
+
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #e53935;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+
+  <!-- Sound Effect -->
+  <audio id="clickSound" src="https://www.fesliyanstudios.com/play-mp3/387" preload="auto"></audio>
+</head>
+<body>
+  <div class="container" id="main">
+    <h2>Blood Connect</h2>
+    <div id="step1">
+      <button onclick="playClickSound(); showRegistration()">Join Now</button>
+    </div>
+
+    <div id="registrationForm" class="hidden">
+      <h3>Register</h3>
+      <input type="text" id="name" placeholder="Enter your name" required>
+      <input type="email" id="email" placeholder="Enter your email" required>
+      <button onclick="playClickSound(); registerUser()">Submit</button>
+      <button class="back-btn" onclick="playClickSound(); goBack('step1', 'registrationForm')">Back</button>
+    </div>
+
+    <div id="options" class="hidden">
+      <h3>Choose an Option</h3>
+      <button onclick="playClickSound(); showDonateForm()"><span class="emoji">🩸</span>Donate Blood</button>
+      <button onclick="playClickSound(); showNeedForm()"><span class="emoji">🆘</span>Need Blood</button>
+      <button class="back-btn" onclick="playClickSound(); goBack('registrationForm', 'options')">Back</button>
+    </div>
+
+    <div id="donateForm" class="hidden">
+      <h3>Donate Blood</h3>
+      <input type="text" id="donorName" placeholder="Your Name">
+      <select id="bloodGroup">
+        <option value="">Select Blood Group</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+      </select>
+      <input type="text" id="city" placeholder="City">
+      <button onclick="playClickSound(); saveDonorData()">Submit</button>
+      <button class="back-btn" onclick="playClickSound(); goBack('options', 'donateForm')">Back</button>
+    </div>
+
+    <div id="needForm" class="hidden">
+      <h3>Need Blood</h3>
+      <select id="searchBloodGroup">
+        <option value="">Select Required Blood Group</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+      </select>
+      <input type="text" id="searchCity" placeholder="City">
+      <button onclick="playClickSound(); searchDonors()">Search</button>
+      <div id="results"></div>
+      <button class="back-btn" onclick="playClickSound(); goBack('options', 'needForm')">Back</button>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader" class="hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <script>
+    function playClickSound() {
+      document.getElementById('clickSound').play();
+    }
+
+    function showLoader() {
+      document.getElementById('loader').classList.remove('hidden');
+    }
+
+    function hideLoader() {
+      document.getElementById('loader').classList.add('hidden');
+    }
+
+    function showRegistration() {
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('registrationForm').classList.remove('hidden');
+    }
+
+    function registerUser() {
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      if (!name || !email) return alert("Please fill all fields");
+      document.getElementById('registrationForm').classList.add('hidden');
+      document.getElementById('options').classList.remove('hidden');
+    }
+
+    function showDonateForm() {
+      document.getElementById('options').classList.add('hidden');
+      document.getElementById('donateForm').classList.remove('hidden');
+    }
+
+    function showNeedForm() {
+      document.getElementById('options').classList.add('hidden');
+      document.getElementById('needForm').classList.remove('hidden');
+    }
+
+    function goBack(showId, hideId) {
+      document.getElementById(hideId).classList.add('hidden');
+      document.getElementById(showId).classList.remove('hidden');
+    }
+
+    function saveDonorData() {
+      const donor = {
+        name: document.getElementById('donorName').value,
+        blood_group: document.getElementById('bloodGroup').value,
+        city: document.getElementById('city').value
+      };
+
+      showLoader();
+      fetch('/donate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(donor)
+      })
+      .then(res => res.json())
+      .then(data => {
+        hideLoader();
+        alert(data.message);
+      });
+    }
+
+    function searchDonors() {
+      const query = {
+        blood_group: document.getElementById('searchBloodGroup').value,
+        city: document.getElementById('searchCity').value
+      };
+
+      showLoader();
+      fetch('/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(query)
+      })
+      .then(res => res.json())
+      .then(data => {
+        hideLoader();
+        const resultsDiv = document.getElementById('results');
+        resultsDiv.innerHTML = '';
+        if (data.results.length > 0) {
+          data.results.forEach(donor => {
+            resultsDiv.innerHTML += `<p>${donor.Name} - ${donor["Blood Group"]} - ${donor.City}</p>`;
+          });
+        } else {
+          resultsDiv.innerHTML = '<p>No matching donors found.</p>';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
